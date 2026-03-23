@@ -69,12 +69,22 @@ const DonorDashboard = () => {
               <div key={req._id} className="card" style={{ background: 'rgba(0,0,0,0.2)' }}>
                 <div className="flex justify-between items-center">
                   <div>
-                    <h4>{req.receiverDetails[0]?.name} <span style={{ color: 'var(--text-muted)', fontSize: '0.9rem', fontWeight: 'normal' }}>({req.receiverDetails[0]?.email})</span></h4>
+                    <h4>{req.receiverDetails[0]?.name}</h4>
                     <p style={{ margin: '0.5rem 0' }}>"{req.message || 'No additional message provided.'}"</p>
                     <span className={`badge badge-${req.status}`}>{req.status}</span>
                     <p style={{ marginTop: '0.5rem', fontSize: '0.8rem', color: 'var(--text-muted)' }}>
                       Requested on {new Date(req.createdAt).toLocaleDateString()}
                     </p>
+                    
+                    {req.status === 'accepted' && (
+                      <div style={{ marginTop: '1rem', padding: '1rem', background: 'rgba(46, 213, 115, 0.1)', borderRadius: '8px', borderLeft: '3px solid var(--success)' }}>
+                        <p style={{ margin: '0', fontSize: '0.9rem', color: 'var(--text)' }}><strong>Contact Receiver:</strong></p>
+                        <p style={{ margin: '0 0 0.5rem 0', fontSize: '0.85rem' }}>📧 {req.receiverDetails[0]?.email}</p>
+                        {req.receiverDetails[0]?.phone && (
+                          <p style={{ margin: '0', fontSize: '0.85rem' }}>📞 {req.receiverDetails[0]?.phone}</p>
+                        )}
+                      </div>
+                    )}
                   </div>
                   
                   {req.status === 'pending' && (

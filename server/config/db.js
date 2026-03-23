@@ -14,8 +14,8 @@ module.exports = {
       console.log('Successfully connected to MongoDB.');
 
       // Ensure indexes specified in requirements
-      await dbConnection.collection('users').createIndex({ bloodGroup: 1, location: 1 });
-      await dbConnection.collection('requests').createIndex({ receiverId: 1, donorId: 1 });
+      const { ensureDbIndexes } = require('../dbQueries');
+      await ensureDbIndexes();
       console.log('MongoDB Indexes ensured.');
     } catch (error) {
       console.error('MongoDB connection error:', error);

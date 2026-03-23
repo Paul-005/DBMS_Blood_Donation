@@ -1,6 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import api from '../api/axios';
-import { Search } from 'lucide-react';
+import { Search, MapPin } from 'lucide-react';
+
+const KERALA_DISTRICTS = [
+  "Thiruvananthapuram", "Kollam", "Pathanamthitta", "Alappuzha", "Kottayam", 
+  "Idukki", "Ernakulam", "Thrissur", "Palakkad", "Malappuram", 
+  "Kozhikode", "Wayanad", "Kannur", "Kasaragod"
+];
 
 const ReceiverDashboard = () => {
   const [bloodGroup, setBloodGroup] = useState('');
@@ -69,6 +75,16 @@ const ReceiverDashboard = () => {
                     {new Date(req.createdAt).toLocaleDateString()}
                   </span>
                 </div>
+
+                {req.status === 'accepted' && (
+                  <div style={{ marginTop: '1rem', padding: '0.75rem', background: 'rgba(46, 213, 115, 0.1)', borderRadius: '8px', borderLeft: '3px solid var(--success)' }}>
+                    <p style={{ margin: '0', fontSize: '0.85rem', color: 'var(--text)' }}><strong>Contact Donor:</strong></p>
+                    <p style={{ margin: '0.25rem 0', fontSize: '0.8rem' }}>📧 {req.donorDetails[0]?.email}</p>
+                    {req.donorDetails[0]?.phone && (
+                      <p style={{ margin: '0', fontSize: '0.8rem' }}>📞 {req.donorDetails[0]?.phone}</p>
+                    )}
+                  </div>
+                )}
               </div>
             ))}
           </div>
@@ -92,8 +108,13 @@ const ReceiverDashboard = () => {
               </select>
             </div>
             <div className="form-group" style={{ marginBottom: 0 }}>
-              <label className="form-label">Location</label>
-              <input type="text" className="form-input" placeholder="e.g. New York" value={location} onChange={e => setLocation(e.target.value)} />
+              <label className="form-label">Location (Kerala)</label>
+              <select className="form-select" value={location} onChange={e => setLocation(e.target.value)}>
+                <option value="">Any District</option>
+                {KERALA_DISTRICTS.map(district => (
+                  <option key={district} value={district}>{district}</option>
+                ))}
+              </select>
             </div>
             <button type="submit" className="btn btn-primary" style={{ height: '3rem', padding: '0 2rem' }}>Search</button>
           </form>
@@ -107,7 +128,7 @@ const ReceiverDashboard = () => {
               <h3 style={{ margin: '0 0 0.5rem 0', color: 'var(--primary)', fontSize: '2rem' }}>{donor.bloodGroup}</h3>
               <h4 style={{ margin: '0 0 0.5rem 0' }}>{donor.name}</h4>
               <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem', display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                 📍 {donor.location}
+                 <MapPin size={16} /> {donor.location}
               </p>
               <button className="btn btn-primary" onClick={() => sendRequest(donor._id)}>
                 Send Request

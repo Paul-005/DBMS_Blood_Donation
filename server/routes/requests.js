@@ -1,7 +1,7 @@
 const express = require('express');
 const { ObjectId } = require('mongodb');
 const { authenticateToken, requireRole } = require('../middleware/auth');
-const { getDb } = require('../config/db');
+const { checkPendingRequestExists, insertRequest, getRequestsSentByReceiver } = require('../dbQueries');
 
 const router = express.Router();
 
@@ -17,13 +17,7 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ message: 'donorId is required.' });
     }
 
-    const db = getDb();
-    
-    const existingRequest = await db.collection('requests').findOne({
-      receiverId: new ObjectId(req.user.userId),
-      donorId: new ObjectId(donorId),
-      status: 'pending'
-    });
+    const existingRequest = await checkPendingRequestExists(req.user.userId, donorId);
 
     if (existingRequest) {
       return res.status(400).json({ message: 'You already have a pending request for this donor.' });
@@ -37,7 +31,7 @@ router.post('/', async (req, res) => {
       createdAt: new Date(),
     };
 
-    const result = await db.collection('requests').insertOne(newRequest);
+    const result = await insertRequest(newRequest);
 
     res.status(201).json({ message: 'Request sent successfully', requestId: result.insertedId });
   } catch (error) {
@@ -49,32 +43,7 @@ router.post('/', async (req, res) => {
 // GET /api/requests/my - view own requests with status
 router.get('/my', async (req, res) => {
   try {
-    const db = getDb();
-    const myRequests = await db.collection('requests').aggregate([
-      { $match: { receiverId: new ObjectId(req.user.userId) } },
-      {
-        $lookup: {
-          from: 'users',
-          localField: 'donorId',
-          foreignField: '_id',
-          as: 'donorDetails'
-        }
-      },
-      {
-        $project: {
-          status: 1,
-          createdAt: 1,
-          message: 1,
-          donorDetails: {
-            name: 1,
-            email: 1,
-            bloodGroup: 1,
-            location: 1
-          }
-        }
-      }
-    ]).toArray();
-
+    const myRequests = await getRequestsSentByReceiver(req.user.userId);
     res.json(myRequests);
   } catch (error) {
     console.error(error);
